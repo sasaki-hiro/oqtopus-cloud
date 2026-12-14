@@ -1,0 +1,34 @@
+name: build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull MinIO image
+        run: |
+          docker pull quay.io/minio/minio
+          docker save -o minio.tar quay.io/minio/minio
+
+      - name: Pull MySQL image
+        run: |
+          docker pull mysql:8.0
+          docker save -o db.tar mysql:8.0
+
+      - name: Pull MinIO Client image
+        run: |
+          docker pull minio/mc
+          docker save -o mc.tar minio/mc
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-images
+          path: |
+            minio.tar
+            db.tar
+            mc.tar
+          retention-days: 7
