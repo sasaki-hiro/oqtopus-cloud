@@ -10,16 +10,19 @@ jobs:
     steps:
       - name: Pull MinIO image
         run: |
+          cd backend
           docker pull quay.io/minio/minio
           docker save -o minio.tar quay.io/minio/minio
 
       - name: Pull MySQL image
         run: |
+          cd backend
           docker pull mysql:8.0
           docker save -o db.tar mysql:8.0
 
       - name: Pull MinIO Client image
         run: |
+          cd backend
           docker pull minio/mc
           docker save -o mc.tar minio/mc
 
