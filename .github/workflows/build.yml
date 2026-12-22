@@ -55,6 +55,7 @@ jobs:
           docker compose -f compose.yaml pull --ignore-buildable
 
       - name: Save Docker images
+        working-directory: backend
         run: |
           docker compose config --images | sort -u > image-list.txt
 
