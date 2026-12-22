@@ -34,6 +34,7 @@ jobs:
 
       - name: Export requirements
         run: |
+          cd backend
           uv export --format requirements-txt --no-hashes --no-dev -o requirements.txt
 
       - name: Build wheels
