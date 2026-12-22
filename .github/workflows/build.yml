@@ -51,7 +51,7 @@ jobs:
 
       - name: Pull external Docker images
         run: |
-          cd ..
+          cd backend
           docker compose pull --ignore-buildable
 
       - name: Save Docker images
