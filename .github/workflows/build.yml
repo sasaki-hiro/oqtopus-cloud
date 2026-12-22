@@ -56,15 +56,13 @@ jobs:
 
       - name: Save Docker images
         run: |
-          mkdir -p docker-images
-
           docker compose config --images | sort -u > image-list.txt
 
           cat image-list.txt
 
           mapfile -t IMAGES < image-list.txt
 
-          docker save -o docker-images/oqtopus-cloud.docker-images.tar "${IMAGES[@]}"
+          docker save -o oqtopus-cloud.docker-images.tar "${IMAGES[@]}"
 
       # Upload
       - name: Upload artifacts
