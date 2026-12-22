@@ -45,13 +45,13 @@ jobs:
 
       # Docker images
       - name: Build Docker images
+        working-directory: backend
         run: |
-          cd backend
           docker compose build --pull
 
       - name: Pull external Docker images
+        working-directory: backend
         run: |
-          cd backend
           docker compose pull --ignore-buildable
 
       - name: Save Docker images
