@@ -1,15 +1,29 @@
-name: build-wheels
+
+name: build-offline-packages
 
 on:
   workflow_dispatch:
+    inputs:
+      storage_stack:
+        description: "Storage stack"
+        required: true
+        type: choice
+        options:
+          - minio
+          - seaweedfs
+        default: minio
 
 jobs:
-  wheels:
+  build:
     runs-on: ubuntu-latest
+
+    env:
+      STORAGE_STACK: ${{ inputs.storage_stack }}
 
     steps:
       - uses: actions/checkout@v4
 
+      # Python wheels
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -20,24 +34,44 @@ jobs:
 
       - name: Export requirements
         run: |
-          uv export \
-            --format requirements-txt \
-            --no-hashes \
-            --no-dev \
-            --no-emit-project \
-            -o requirements.txt
+          uv export --format requirements-txt --no-hashes --no-dev -o requirements.txt
 
       - name: Build wheels
         run: |
           mkdir -p wheels
           python -m pip install --upgrade pip
-          pip wheel --no-deps . -w wheels
+          pip wheel . -w wheels
           pip wheel -r requirements.txt -w wheels
 
+      # Docker images
+      - name: Build Docker images
+        run: |
+          docker compose build --pull
+
+      - name: Pull external Docker images
+        run: |
+          docker compose pull --ignore-buildable
+
+      - name: Save Docker images
+        run: |
+          mkdir -p docker-images
+
+          docker compose config --images | sort -u > image-list.txt
+
+          cat image-list.txt
+
+          mapfile -t IMAGES < image-list.txt
+
+          docker save -o docker-images/oqtopus-cloud.docker-images.tar "${IMAGES[@]}"
+
+      # Upload
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: python-wheels
+          name: offline-packages-${{ inputs.storage_stack }}
           path: |
             wheels/
             requirements.txt
+            docker-images/
+            image-list.txt
+          retention-days: 7
