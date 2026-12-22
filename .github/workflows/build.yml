@@ -47,12 +47,12 @@ jobs:
       - name: Build Docker images
         working-directory: backend
         run: |
-          docker compose build --pull
+          docker compose -f compose.yam build --pull
 
       - name: Pull external Docker images
         working-directory: backend
         run: |
-          docker compose pull --ignore-buildable
+          docker compose -f compose.yam pull --ignore-buildable
 
       - name: Save Docker images
         run: |
